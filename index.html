@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="说人话——无需登录的剧本质检演示工具" />
+  <title>说人话｜剧本质检演示</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap"><div class="brand-mark">说</div><div><b>说人话</b><small>剧本质检助手</small></div></div>
+    <div class="header-right"><span class="badge">● GitHub 公开演示版</span><span>只纠错，不越权创作</span></div>
+  </header>
+
+  <section class="intro">
+    <div><p>SCRIPT QUALITY CHECK</p><h1>让台词像人说的，让剧本能被拍出来。</h1></div>
+    <p class="intro-copy">输入人物与时代设定，粘贴剧本片段。工具只标记疑似问题、说明依据，把最后判断留给创作者。</p>
+  </section>
+
+  <main class="workspace">
+    <section class="panel">
+      <div class="panel-head"><div><i>01</i><h2>创作坐标</h2></div><span>手动输入</span></div>
+      <p class="note">这些信息只用于辅助判断人物 OOC。</p>
+      <label for="character">人物小传</label>
+      <textarea id="character" class="character"></textarea>
+      <label for="era">时代与故事背景</label>
+      <textarea id="era" class="era"></textarea>
+      <div class="tip">信息越具体，OOC 判断越有依据。</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><div><i>02</i><h2>剧本片段</h2></div><button id="clear" class="text-btn">清空</button></div>
+      <textarea id="script" class="script"></textarea>
+      <div class="meta"><span id="count">0 字</span><span>建议单次不超过 3,000 字</span></div>
+      <fieldset><legend>选择检测类型</legend><div class="checks" id="checks"></div></fieldset>
+      <button id="run" class="run">开始质检 <span>→</span></button>
+      <p class="privacy">检测在当前浏览器本地完成，不上传或保存剧本文本。</p>
+    </section>
+
+    <section class="panel result-panel">
+      <div class="panel-head"><div><i>03</i><h2>质检结果</h2></div><span id="issueCount"></span></div>
+      <div class="summary"><b id="pending">0</b><span>待处理</span><p>当前为规则演示结果，不评价故事好坏。</p></div>
+      <div id="results" class="results"><div class="empty"><strong>稿</strong><h3>等待质检</h3><p>填写剧本并选择至少一种检测类型。</p></div></div>
+    </section>
+  </main>
+
+  <footer><span>说人话 · GitHub Pages Demo</span><p>发现问题，决定权留给创作者。</p><span>无需登录 · 无需 Token</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>

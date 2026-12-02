@@ -1,0 +1,17 @@
+const sample={character:"李桂芬，43 岁，1999 年东北下岗女工。爱面子、嘴硬心软，文化程度不高。说话直、短、带生活气，不使用互联网或学术词汇。",era:"1999 年，东北国营工厂改制。手机和互联网尚未普及，普通人的表达朴素直接。",script:`第 12 场  日  内  李桂芬家\n\n李桂芬坐在桌边，内心涌起一阵无法言说的悲凉。\n\n李桂芬：人生的本质，就是在时代的洪流中不断寻找自我价值的锚点。\n\n王红梅：桂芬，你别难过了。\n\n李桂芬：我没事儿，咱们必须抓住互联网流量红利，打造个人 IP。`};
+const types=["基础错误","台词书面化","人设 OOC","不可视表达"];
+const $=id=>document.getElementById(id); Object.entries(sample).forEach(([k,v])=>$(k).value=v);
+$("checks").innerHTML=types.map(t=>`<label class="check"><input type="checkbox" value="${t}" checked><span>${t}</span></label>`).join("");
+const updateCount=()=>$("count").textContent=`${$("script").value.length} 字`; updateCount(); $("script").addEventListener("input",updateCount);
+
+function analyze(script,character,era,chosen){const out=[];const add=(quote,type,reason,suggestion)=>{if(chosen.includes(type)&&quote&&script.includes(quote)&&!out.some(x=>x.quote===quote&&x.type===type))out.push({quote,type,reason,suggestion,status:"pending"})};
+  const inner=script.match(/内心(?:涌起|感到|充满|产生)[^。！？\n]{2,60}[。！？]?/); if(inner)add(inner[0],"不可视表达","内心感受无法被摄影机直接记录，需要转换为动作、表情、声音或环境细节。","保留情绪意图，改写成观众能够看见或听见的反应。");
+  const abstract=script.match(/(?:人生的本质|时代的洪流|自我价值|精神世界|情绪价值|底层逻辑|价值锚点)[^。！？\n]{0,70}[。！？]?/); if(abstract)add(abstract[0],"台词书面化","抽象概念集中出现，更像议论或总结，不像具体情境中的即时交流。","换成角色当下会说的具体话，保留原本想表达的态度。");
+  const internet=script.match(/[^\n。！？]*(?:流量红利|个人\s*IP|私域流量|互联网思维|用户增长)[^。！？\n]*[。！？]?/); if(internet)add(internet[0].trim(),"人设 OOC",/19\d{2}|200[0-4]|九十年代|八十年代/.test(`${era} ${character}`)?"互联网行业用语与输入的年代和人物语言设定冲突。":"行业化表达可能偏离人物设定，建议结合人物经历复核。","保留人物想抓住机会的意图，改成符合其年代与生活经验的说法。");
+  [[/再接再励/,"再接再厉"],[/迫不急待/,"迫不及待"],[/一愁莫展/,"一筹莫展"]].forEach(([re,correct])=>{const m=script.match(re);if(m)add(m[0],"基础错误",`这里存在常见用词错误，规范写法是“${correct}”。`,`改为“${correct}”。`)}); return out.slice(0,8)}
+
+let issues=[]; function render(){const pending=issues.filter(x=>x.status==="pending").length;$("pending").textContent=pending;$("issueCount").textContent=issues.length?`${issues.length} 处疑似问题`:"";if(!issues.length){$("results").innerHTML='<div class="empty"><strong>✓</strong><h3>未发现明显问题</h3><p>规则演示范围内暂未发现问题，也不会为了显示能力强行挑错。</p></div>';return}$("results").innerHTML=issues.map((x,i)=>`<article class="issue ${x.status!=="pending"?"done":""}"><div class="issue-top"><span class="num">${String(i+1).padStart(2,"0")}</span><span class="type">${x.type}</span></div><blockquote>“${escapeHtml(x.quote)}”</blockquote><h4>判断依据</h4><p>${x.reason}</p><h4>修改建议</h4><p>${x.suggestion}</p><div class="actions"><button class="accept" data-i="${i}" data-status="accepted">✓ 采纳建议</button><button data-i="${i}" data-status="ignored">忽略</button></div></article>`).join("")}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("run").addEventListener("click",()=>{const chosen=[...document.querySelectorAll('#checks input:checked')].map(x=>x.value);const script=$("script").value.trim();if(!script||!chosen.length){alert("请填写剧本并至少选择一种检测类型。");return}issues=analyze(script,$("character").value,$("era").value,chosen);render()});
+$("results").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;issues[+b.dataset.i].status=b.dataset.status;render()});
+$("clear").addEventListener("click",()=>{["character","era","script"].forEach(id=>$(id).value="");issues=[];updateCount();$("pending").textContent="0";$("issueCount").textContent="";$("results").innerHTML='<div class="empty"><strong>稿</strong><h3>等待质检</h3><p>填写剧本并选择至少一种检测类型。</p></div>'});
